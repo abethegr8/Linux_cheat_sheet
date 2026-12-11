@@ -490,3 +490,212 @@ Example: `chmod 640 file.txt` gives the owner read/write, the group read, and ot
 ---
 
 This is a living reference. Verify commands against the target distribution, installed package versions, and your organization's operational policies before use.
+
+---
+
+## System Updates & Patch Management
+
+Ubuntu uses the Advanced Package Tool (APT) to manage software packages, system updates, and security patches.
+
+### Update and Upgrade Commands
+
+| Command | Description |
+|---|---|
+| `sudo apt update` | Refresh the local package index from configured repositories. |
+| `apt list --upgradable` | Display packages with available updates. |
+| `sudo apt upgrade` | Install available updates without removing existing packages. |
+| `sudo apt upgrade -y` | Install available updates without confirmation prompts. |
+| `sudo apt full-upgrade` | Upgrade packages and resolve changing dependencies, allowing package removals. |
+| `sudo apt upgrade --dry-run` | Simulate an upgrade without installing updates. |
+| `sudo apt install --only-upgrade <package>` | Upgrade a specific installed package. |
+| `sudo apt autoremove` | Remove automatically installed dependencies that are no longer required. |
+| `sudo apt autoclean` | Remove obsolete package files from the local cache. |
+| `sudo apt clean` | Clear the downloaded package cache. |
+| `apt-mark showhold` | Display packages held back from upgrades. |
+| `sudo apt-mark hold <package>` | Prevent a package from being upgraded. |
+| `sudo apt-mark unhold <package>` | Allow a previously held package to be upgraded. |
+
+### Standard System Update Workflow
+
+```bash
+# Refresh the package index
+sudo apt update
+
+# Review available updates
+apt list --upgradable
+
+# Simulate the upgrade
+sudo apt upgrade --dry-run
+
+# Install available updates
+sudo apt upgrade
+
+# Review and remove unnecessary dependencies
+sudo apt autoremove
+
+# Verify remaining available updates
+apt list --upgradable
+```
+
+### Reboot Management
+
+| Command | Description |
+|---|---|
+| `cat /var/run/reboot-required` | Check the reboot notification, if present. |
+| `cat /var/run/reboot-required.pkgs` | Display packages that requested a reboot, if available. |
+| `sudo reboot` | Reboot the operating system immediately. |
+| `sudo shutdown -r +10` | Schedule a reboot in 10 minutes. |
+| `sudo shutdown -c` | Cancel a scheduled shutdown or reboot. |
+| `who -b` | Display the last system boot time. |
+| `uptime` | Display how long the system has been running. |
+| `uname -r` | Display the currently running kernel version. |
+
+#### Check if a Reboot Is Required
+
+```bash
+if [ -f /var/run/reboot-required ]; then
+    echo "Reboot required"
+    cat /var/run/reboot-required
+else
+    echo "No reboot required"
+fi
+```
+
+### Update and Patching History
+
+| Command | Description |
+|---|---|
+| `sudo cat /var/log/apt/history.log` | Display recent APT transaction history. |
+| `sudo cat /var/log/apt/term.log` | Display APT installation terminal output. |
+| `sudo cat /var/log/dpkg.log` | Display package installation and upgrade activity. |
+| `grep " upgrade " /var/log/dpkg.log` | Display recently upgraded packages. |
+| `grep " install " /var/log/dpkg.log` | Display recently installed packages. |
+| `sudo zgrep " upgrade " /var/log/dpkg.log*` | Search current and rotated package logs for upgrades. |
+
+### Automatic Updates and Security Patching
+
+Ubuntu supports automatic package updates through the `unattended-upgrades` package and systemd timers.
+
+| Command | Description |
+|---|---|
+| `systemctl status unattended-upgrades` | Check the unattended upgrades service. |
+| `systemctl status apt-daily.timer` | Check the automatic package index refresh timer. |
+| `systemctl status apt-daily-upgrade.timer` | Check the automatic upgrade timer. |
+| `systemctl list-timers --all` | Display all scheduled systemd timers. |
+| `sudo unattended-upgrade --dry-run --debug` | Simulate automatic updates with detailed output. |
+| `sudo unattended-upgrade -v` | Manually execute unattended upgrades with verbose output. |
+| `sudo journalctl -u apt-daily-upgrade.service` | Review automatic upgrade service logs. |
+
+#### Configuration Files
+
+| File | Description |
+|---|---|
+| `/etc/apt/apt.conf.d/20auto-upgrades` | Controls automatic update and upgrade frequency. |
+| `/etc/apt/apt.conf.d/50unattended-upgrades` | Configures unattended upgrade behavior and allowed repositories. |
+| `/var/log/unattended-upgrades/unattended-upgrades.log` | Contains unattended upgrade activity logs. |
+| `/var/log/unattended-upgrades/unattended-upgrades-dpkg.log` | Contains package-level unattended upgrade logs. |
+
+### Troubleshooting Package Updates
+
+| Command | Description |
+|---|---|
+| `sudo apt check` | Check for broken package dependencies. |
+| `sudo dpkg --audit` | Identify partially installed or inconsistent packages. |
+| `sudo dpkg --configure -a` | Configure unpacked packages that have not been configured. |
+| `sudo apt --fix-broken install` | Attempt to repair broken package dependencies. |
+| `apt-cache policy <package>` | Display installed and candidate package versions and repositories. |
+| `sudo journalctl -p err -b` | Display error-level and more severe logs from the current boot. |
+
+### Post-Patching Validation
+
+After installing updates and completing any required reboot, validate the operating system and application health.
+
+```bash
+# Verify operating system version
+cat /etc/os-release
+
+# Verify running kernel version
+uname -r
+
+# Verify system uptime
+uptime
+
+# Check for failed services
+systemctl --failed
+
+# Display running services
+systemctl list-units --type=service --state=running
+
+# Verify listening network ports
+sudo ss -tulpn
+
+# Check available disk space
+df -h
+
+# Check memory utilization
+free -h
+
+# Verify remaining available updates
+apt list --upgradable
+
+# Review system errors since the last boot
+sudo journalctl -p err -b --no-pager
+```
+
+#### Post-Patching Checklist
+
+- [ ] Package index refreshed.
+- [ ] Available updates reviewed.
+- [ ] Updates successfully installed.
+- [ ] Reboot requirements checked.
+- [ ] Server rebooted if required.
+- [ ] Running kernel version verified.
+- [ ] Critical application services verified.
+- [ ] Security and monitoring agents verified.
+- [ ] Failed systemd services investigated.
+- [ ] Network connectivity verified.
+- [ ] Patching history reviewed.
+
+### Ubuntu Release Upgrades
+
+Release upgrades are different from regular package updates. A release upgrade migrates the operating system to a newer Ubuntu release.
+
+| Command | Description |
+|---|---|
+| `lsb_release -a` | Display the current Ubuntu release information. |
+| `sudo do-release-upgrade -c` | Check whether a new Ubuntu release is available. |
+| `sudo do-release-upgrade` | Upgrade to an available, supported Ubuntu release. |
+
+> [!WARNING]
+> Operating system release upgrades are major infrastructure changes. Verify application compatibility, backups, recovery procedures, and supported upgrade paths before proceeding.
+
+### Production and Azure Considerations
+
+> [!IMPORTANT]
+> Always review available updates before installing them in production environments. Package upgrades may restart application services or require an operating system reboot.
+
+When managing Ubuntu virtual machines in Microsoft Azure:
+
+- Coordinate patching with approved maintenance windows.
+- Verify backup and recovery procedures before major updates.
+- Coordinate native Ubuntu automatic updates with Azure Update Manager.
+- Review package dependencies before using `apt full-upgrade`.
+- Avoid unattended reboots outside approved maintenance windows.
+- Validate Azure Linux Agent, monitoring agents, and security agents after patching.
+- Document patching results and investigate failed updates.
+
+#### Azure Agent and Security Agent Validation
+
+```bash
+# Verify Azure Linux Agent
+systemctl status walinuxagent
+
+# Verify Azure Monitor Agent, if installed
+systemctl status azuremonitoragent
+
+# Verify Nessus Agent, if installed
+systemctl status nessusagent
+
+# Verify Nessus Agent connectivity
+sudo /opt/nessus_agent/sbin/nessuscli agent status
+```
